@@ -640,6 +640,14 @@ export class WhatsAppSession extends DurableObject<Env> {
           chatId?: string;
           text?: string;
         } | null;
+        const react = (body as any)?.react;
+        if (body?.chatId && react) {
+          await this.activate();
+          await this.ensureConnected();
+          if (!(await this.waitForOpen()) || !this.sock) return error('not connected', 503);
+          await this.sock.sendMessage(body.chatId, { react });
+          return json({ ok: true });
+        }
         if (!body?.chatId || typeof body.text !== 'string') {
           return error('chatId and text are required', 400);
         }
