@@ -988,6 +988,19 @@ export class WhatsAppSession extends DurableObject<Env> {
     const rawMedia: Record<string, unknown> = {};
     for (const message of messages) {
       if (!message.key?.remoteJid) continue;
+      const reaction = message.message?.reactionMessage;
+      if (reaction) {
+        void this.pushInboundWebhook({
+          type: 'reaction',
+          chatId: message.key.remoteJid,
+          sender: message.key.participant ?? message.key.remoteJid,
+          own: message.key.fromMe ?? false,
+          text: reaction.text ?? '',
+          targetId: reaction.key?.id,
+          timestamp: new Date().toISOString(),
+        }).catch(() => {});
+        continue;
+      }
       const row = mapMessage(message);
       // System/protocol traffic maps to null: storing it would show an empty bubble.
       if (!row) continue;
