@@ -3,7 +3,7 @@
 name = "openwa-worker"
 main = "src/index.ts"
 compatibility_date = "2026-08-01"
-compatibility_flags = ["nodejs_compat"]
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 
 # One Durable Object per WhatsApp session. The DO owns the baileys socket, the
 # auth state (creds + signal keys) in its storage, and the message cursor. In lazy
